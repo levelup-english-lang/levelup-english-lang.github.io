@@ -254,7 +254,7 @@ function live(q){
 }
 
 // AI checking goes through the teacher's free Cloudflare Worker (Google Gemini). Paste its address here:
-const WORKER_URL = "";
+const WORKER_URL = "https://dark-water-0b1f.levelup-english.workers.dev/";
 async function askAI(prompt){
   const r = await fetch(WORKER_URL, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({prompt})});
   const d = await r.json().catch(()=>({}));
