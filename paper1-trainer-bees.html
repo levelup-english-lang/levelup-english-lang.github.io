@@ -255,11 +255,20 @@ function live(q){
 
 // AI checking goes through the teacher's free Cloudflare Worker (Google Gemini). Paste its address here:
 const WORKER_URL = "https://dark-water-0b1f.levelup-english.workers.dev/";
-async function askAI(prompt){
-  const r = await fetch(WORKER_URL, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({prompt})});
-  const d = await r.json().catch(()=>({}));
-  if (!r.ok || !d.text){ const e = new Error(d.error || "failed"); e.code = r.status === 429 ? "rate_limited" : "failed"; throw e; }
-  return d.text;
+async function askAI(prompt, onWait){
+  const waits = [0, 4000, 9000, 15000];
+  let last;
+  for (let i = 0; i < waits.length; i++){
+    if (waits[i]){ if (onWait) onWait(i); await new Promise(r => setTimeout(r, waits[i])); }
+    try{
+      const r = await fetch(WORKER_URL, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({prompt})});
+      const d = await r.json().catch(()=>({}));
+      if (r.ok && d.text){ JSON.parse(d.text.slice(d.text.indexOf("{"), d.text.lastIndexOf("}")+1)); return d.text; }
+      last = new Error(d.error || "failed"); last.code = r.status === 429 ? "rate_limited" : "failed";
+      if (r.status === 403 || r.status === 400) break;
+    }catch(e){ last = e; last.code = last.code || "failed"; }
+  }
+  throw last;
 }
 
 function buildPrompt(q, ans){
@@ -302,7 +311,7 @@ async function check(q){
   }
   btn.disabled = true; fb.innerHTML = `<p class="note"><span class="spin"></span>The examiner is reading your answer…</p>`;
   try{
-    const d = parseJSON(await askAI(buildPrompt(q, ans)));
+    const d = parseJSON(await askAI(buildPrompt(q, ans), n => { fb.innerHTML = `<p class="note"><span class="spin"></span>The checker is busy. Trying again (${n} of 3)…</p>`; }));
     const mark = Math.max(0, Math.min(q.m, Number(d.mark)||0));
     scores[q.id] = mark; updateTotal();
     const pts = (d.points||[]).map(p=>`<li class="${["credited","partly","missing"].includes(p.status)?p.status:"missing"}">${esc(p.point)}</li>`).join("");
@@ -314,7 +323,7 @@ async function check(q){
       ${d.next?`<div class="next"><b>Next time:</b> ${esc(d.next)}</div>`:""}`;
   }catch(e){
     const code = e && e.code;
-    fb.innerHTML = `<p class="note">${code==="rate_limited" ? "Too many checks in a short time. Wait a minute and try again." : "The check didn't work this time. Please press Check again."}</p>`;
+    fb.innerHTML = `<p class="note">${code==="rate_limited" ? "Too many checks in a short time. Wait one or two minutes and try again." : "The checker is very busy right now. Wait a minute and press Check again."}</p>`;
   } finally { btn.disabled = false; }
 }
 
