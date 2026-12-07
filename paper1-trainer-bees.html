@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper 1 Trainer · Bees</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, focused exam practice for a 16-year-old: clear, encouraging, no clutter
+   IDEA: the real exam pair: the printed Insert on the left, the answer booklet on the right
+   PICTURE: the working trainer itself: reading text beside the live answer cards
+   COLOUR and TYPE: paper white, ink, honey yellow as the one accent, deep hive blue as support; Literata for texts, Figtree for UI
+   LAYOUT: top bar with mission tabs and score; two columns that stack below 900px */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f4ee,#14161b);--paper:light-dark(#fffdf8,#1c1f26);--ink:light-dark(#1b1d22,#eceae4);--muted:light-dark(#62656e,#a3a6ae);
+--line:light-dark(#e4e0d4,#2e323b);--honey:#f2a900;--honeyd:light-dark(#9a6a00,#ffc94a);--honeybg:light-dark(#fff4d4,#3a2f12);
+--hive:light-dark(#1f3a5f,#8fb4e3);--hivebg:light-dark(#e6eef8,#1d2a3c);
+--ok:light-dark(#1d7a4c,#5fd39a);--okbg:light-dark(#e3f5ec,#173326);--part:light-dark(#9a6a00,#ffc94a);--bad:light-dark(#b3342e,#ff8a80);--badbg:light-dark(#fde9e7,#3a1d1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--honey);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:var(--hive);color:#fff;padding:12px max(3vw,14px);display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.brand{font-weight:800;font-size:19px;letter-spacing:-.01em;margin-right:auto}
+.brand small{display:block;font-weight:500;font-size:13px;opacity:.75}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{border:0;border-radius:999px;padding:9px 16px;min-height:44px;background:rgba(255,255,255,.12);color:#fff;font-weight:700}
+.tab[aria-selected=true]{background:var(--honey);color:#1b1d22}
+.score{background:#fff;color:#1b1d22;border-radius:14px;padding:6px 14px;font-weight:800;font-size:15px;white-space:nowrap}
+.score b{font-size:22px;color:var(--hive)}
+</style>
+<header class="top">
+  <div class="brand">Paper 1 Reading Trainer<small>Topic: Bees · Questions 1 and 2 · new 2027 format</small></div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-q1" aria-selected="true" data-tab="q1">Question 1 · Text A</button>
+    <button class="tab" role="tab" id="tab-q2" aria-selected="false" data-tab="q2">Question 2 · Text B</button>
+  </div>
+  <div class="score">Score <b id="total">0</b> / 40</div>
+</header>
+
+<style>
+.wrap{max-width:1320px;margin:0 auto;padding:18px max(3vw,14px) 40px}
+.rules{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.rule{background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;color:var(--muted)}
+.rule b{color:var(--ink)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:22px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.insert{position:sticky;top:86px;max-height:calc(100vh - 104px);overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:22px 26px}
+@media(max-width:900px){.insert{position:static;max-height:none}}
+.insert .lab{font-weight:800;font-size:13px;color:var(--honeyd);margin-bottom:4px}
+.insert h2{font:600 28px/1.1 Literata,Georgia,serif;margin:0 0 6px;text-wrap:balance}
+.insert .intro{font-size:14px;color:var(--muted);margin:0 0 14px;font-style:italic}
+.insert p.par{font:16.5px/1.7 Literata,Georgia,serif;margin:0 0 12px;position:relative;padding-left:34px}
+.insert p.par::before{content:attr(data-n);position:absolute;left:0;top:3px;font:800 12px Figtree;color:var(--hive);background:var(--hivebg);border-radius:6px;padding:1px 7px}
+.insert p.par.focus{background:var(--honeybg);border-radius:8px;box-shadow:0 0 0 6px var(--honeybg)}
+</style>
+<main class="wrap">
+  <div class="rules">
+    <span class="rule"><b>Marks = ideas</b> · [3] means three separate points</span>
+    <span class="rule"><b>Own words</b> · change the key words</span>
+    <span class="rule"><b>Reread</b> only the paragraph named</span>
+    <span class="rule"><b>Summary</b> · max 120 words, no notes</span>
+  </div>
+  <p style="font-size:13px;color:var(--muted);margin:-6px 0 14px">Practice texts and questions written for this trainer in the style of the Cambridge IGCSE 0500 Specimen Paper (2027). They are not real exam material. When you press Check, your answer is sent to an AI service (Google Gemini) for marking.</p>
+  <div class="grid">
+    <article class="insert" id="insert" aria-live="polite"></article>
+    <section id="qs"></section>
+  </div>
+</main>
+
+<style>
+.qcard{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-bottom:16px}
+.qhead{display:flex;gap:12px;align-items:flex-start}
+.qno{flex:none;font-weight:800;background:var(--hive);color:#fff;border-radius:10px;padding:4px 10px;font-size:15px}
+.qtext{font-weight:600;font-size:17px;line-height:1.45;flex:1}
+.mk{flex:none;font-weight:800;color:var(--honeyd);background:var(--honeybg);border-radius:10px;padding:3px 10px;white-space:nowrap}
+.tip{margin:10px 0 0;font-size:14.5px;color:var(--muted);border-left:3px solid var(--honey);padding:2px 0 2px 10px}
+.tip b{color:var(--ink)}
+textarea{display:block;width:100%;margin-top:12px;min-height:96px;resize:vertical;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font:16px/1.5 Figtree,sans-serif;background:var(--bg);color:var(--ink)}
+textarea.long{min-height:220px}
+textarea:focus{border-color:var(--honey);outline:none}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:10px}
+.wc{font-size:14px;font-weight:700;color:var(--muted)}
+.wc.over{color:var(--bad)}
+.warn{font-size:14px;font-weight:600;color:var(--bad)}
+.sp{flex:1}
+.btn{border:0;border-radius:999px;min-height:44px;padding:9px 18px;font-weight:800;background:var(--honey);color:#1b1d22}
+.btn.ghost{background:transparent;color:var(--hive);border:1.5px solid var(--hive)}
+.btn:disabled{opacity:.45;cursor:default}
+.fb{margin-top:14px;border-radius:14px;background:var(--bg);border:1px solid var(--line);padding:14px 16px;display:none}
+.fb.on{display:block}
+.fbtop{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.got{font:800 30px/1 Figtree;color:var(--hive)}
+.verdict{font-weight:600}
+.fb h4{margin:12px 0 4px;font-size:14px;color:var(--muted);font-weight:800}
+.fb ul{margin:0;padding-left:0;list-style:none}
+.fb li{font-size:15px;margin:4px 0;padding-left:26px;position:relative}
+.fb li::before{position:absolute;left:0;top:0;font-weight:900}
+.fb li.credited::before{content:"\2713";color:var(--ok)}
+.fb li.partly::before{content:"\00BD";color:var(--part)}
+.fb li.missing::before{content:"\2717";color:var(--bad)}
+.fb li.err::before{content:"\203A";color:var(--hive)}
+.fb .copy{background:var(--badbg);color:var(--bad);border-radius:5px;padding:0 4px}
+.fb .fix{color:var(--ok);font-weight:700}
+.next{margin-top:10px;background:var(--honeybg);border-radius:10px;padding:8px 12px;font-size:15px}
+.model{margin-top:12px;border-left:4px solid var(--ok);background:var(--okbg);border-radius:10px;padding:10px 14px;font:15.5px/1.6 Literata,serif;display:none}
+.model.on{display:block}
+.note{font-size:14px;color:var(--muted)}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--hive);border-radius:50%;animation:r .8s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes r{to{transform:rotate(360deg)}}
+.prep{background:var(--hivebg);border-radius:18px;padding:16px 20px;margin-bottom:16px}
+.prep h3{margin:0 0 6px;font-size:17px;color:var(--hive)}
+.prep ol{margin:0;padding-left:20px;font-size:15px}
+</style>
+
+<script>
+{
+const TEXTS = {
+ A: {lab:"Text A", title:"The Sweetest Workers", intro:"In this article, the writer explains how honeybees live and work, and why they are in danger.", pars:[
+ "Every spring, long before most of us have noticed that the days are getting longer, a quiet workforce is already busy. Inside a single hive, up to sixty thousand honeybees may be preparing for the season ahead, each one with a precise job to do. For thousands of years, humans have admired these insects for their honey, but scientists now believe that their true value lies elsewhere.",
+ "Honeybees are among the world's most important pollinators. As a bee travels from flower to flower in search of nectar, fine grains of pollen cling to the dense hairs on its body and are carried to the next plant, allowing it to produce fruit and seeds. Around a third of the food we eat depends, at least in part, on this tireless service. Without it, supermarket shelves would look strikingly different: almonds, apples, blueberries and coffee would become rare luxuries.",
+ "What makes a colony so efficient is its remarkable organisation. The queen, the only female able to lay eggs, may produce up to two thousand a day at the height of summer. Male bees, known as drones, exist almost entirely to mate with queens from other colonies. The real work, however, is carried out by the female workers, whose roles change as they age: young workers clean cells and feed larvae, older ones build wax combs and guard the entrance, and only in the final weeks of their short lives do they fly out to forage.",
+ "Perhaps the most astonishing feature of hive life is the way bees share information. In the 1940s, the Austrian scientist Karl von Frisch discovered that a forager returning with news of a rich food source performs a 'waggle dance' on the honeycomb. The angle of the dance tells her sisters the direction of the flowers in relation to the sun, while its length indicates how far away they are. At first, many of von Frisch's colleagues dismissed the idea as fanciful; it seemed impossible that an insect with a brain smaller than a grain of rice could communicate something so complex. Yet his experiments were so carefully designed that the doubters were eventually silenced, and in 1973 he was awarded the Nobel Prize.",
+ "Today, however, this extraordinary system is under threat. Beekeepers in Europe and North America have reported losing a third or more of their colonies over a single winter. There is no single culprit. Some pesticides appear to damage bees' ability to navigate, so that foragers simply fail to find their way home. A parasitic mite called Varroa, which feeds on bees and spreads viruses, has reached almost every continent. Meanwhile, vast fields planted with a single crop offer a feast for a few weeks and then nothing at all, leaving colonies weakened and hungry.",
+ "The picture is not entirely bleak. In cities from London to Tokyo, rooftop hives have multiplied, and gardeners are being encouraged to leave patches of wild flowers instead of neatly mown lawns. These are small gestures, but they are a reminder that the fate of the honeybee – and, to a surprising extent, our own – is still in our hands."]},
+ B: {lab:"Text B", title:"Do we really need robot bees?", intro:"In this newspaper column, the writer gives their opinion about robot pollinators.", pars:[
+ "Last month, a university laboratory proudly unveiled its latest invention: a 'robo-bee' no bigger than a paperclip, capable of hovering over a flower and dusting it with pollen. The press release promised nothing less than 'the future of farming'. I watched the video three times. I'll admit the tiny machine was rather charming as it wobbled towards a tulip. But I couldn't shake the feeling that I was watching a very expensive answer to the wrong question.",
+ "To be fair, supporters of robotic pollinators have some reasonable arguments. Bee populations are falling, they point out, and farmers who rent hives to pollinate their crops are facing soaring costs. Robots, unlike insects, do not catch diseases, are unaffected by pesticides and could, in theory, work through cold or wet weather when bees stay at home. Some engineers suggest that drones could be programmed to visit only the flowers that need attention, making pollination more precise than nature ever managed, and could collect data on the health of crops as they fly. Others argue that the technology could be vital in places where bees cannot survive at all, such as sealed greenhouses – or even, one day, farms on Mars.",
+ "It all sounds wonderfully futuristic. The trouble begins when you do the arithmetic. A single honeybee colony visits millions of flowers a day, repairs itself, reproduces and costs nothing to run. To replace the bees in just one large orchard, you would need hundreds of thousands of robots, each one requiring batteries, charging stations and constant maintenance. Current prototypes struggle to fly for more than a few minutes; most cannot even find a flower without the help of a human operator. Then there is the small question of what happens to millions of tiny broken machines scattered across the countryside.",
+ "More troubling still is the message these gadgets send. If we can simply manufacture replacement pollinators, why bother protecting the real ones? Every pound spent on robo-bees is a pound not spent on reducing pesticide use or planting the wild-flower meadows that sustain not just honeybees but hundreds of other species of insect. Bees are not merely tiny delivery workers; they are part of a web of life that no machine can imitate.",
+ "I don't doubt the brilliance of the engineers involved, and perhaps their inventions will prove useful in a laboratory or on another planet. But here on Earth, the solution to the decline of bees is embarrassingly low-tech: stop poisoning them, and give them somewhere to live. It costs a great deal less than a robot – and it already works."]}
+};
+
+const QS = {
+ q1: [
+  {id:"1a",t:"A",p:[1],m:1,type:"short",q:"How many honeybees may live in a single hive, according to paragraph 1?",
+   tip:"<b>Find the fact.</b> Short answer, copying is fine. Read the number carefully.",
+   ms:"Award 1 mark for: up to sixty thousand / 60,000 (accept 'as many as 60,000'). Reject other numbers (e.g. two thousand, which is the queen's eggs).",
+   model:"Up to sixty thousand."},
+  {id:"1b1",t:"A",p:[2],m:2,type:"short",own:true,q:"Using your own words, explain what the text means by ‘tireless service’ (paragraph 2).",
+   tip:"<b>Split the phrase.</b> 2 marks = explain <i>tireless</i> AND <i>service</i>. Never repeat the words.",
+   ms:"2 marks, one for each part, in the student's own words. (1) tireless = never stopping / constant / without getting exhausted / continuous hard work. (2) service = work done to help others / a job / helping (plants or people). Repeating 'tireless' or 'service' earns nothing for that part.",
+   model:"Work that the bees do constantly, without ever getting worn out, which helps plants and people."},
+  {id:"1b2",t:"A",p:[2],m:2,type:"short",own:true,q:"Using your own words, explain what the text means by ‘strikingly different’ (paragraph 2).",
+   tip:"<b>Two parts again:</b> how different? (strikingly) + different (changed). Use new words for both.",
+   ms:"2 marks, one for each part, own words. (1) strikingly = very noticeably / obviously / dramatically / in a way you would immediately see. (2) different = changed / not the same / unlike now. Repeating 'strikingly' or 'different' earns nothing for that part.",
+   model:"Shelves would look very noticeably changed from how they look today."},
+  {id:"1c",t:"A",p:[3],m:2,type:"short",q:"Reread paragraph 3. Give two jobs that female workers do inside the hive before they start foraging.",
+   tip:"<b>Give two.</b> Two separate jobs. Careful: flying out to forage is NOT inside the hive.",
+   ms:"1 mark each for any two of: cleaning cells; feeding larvae; building wax combs; guarding the entrance. Reject: foraging / flying out; laying eggs (the queen); mating (drones).",
+   model:"They clean the cells and feed the larvae."},
+  {id:"1d",t:"A",p:[4],m:2,type:"short",q:"Reread paragraph 4. Identify two pieces of information that the ‘waggle dance’ gives to other bees.",
+   tip:"<b>Identify two.</b> Find the two things the dance tells the sisters.",
+   ms:"1 mark each: (1) the direction of the flowers / food (in relation to the sun) – shown by the angle; (2) how far away the flowers are / the distance – shown by the length. Reject: that there is food (alone) without direction or distance.",
+   model:"Which direction the flowers are in, and how far away they are."},
+  {id:"1e1",t:"A",p:[4],m:3,type:"short",own:true,q:"Explain why von Frisch’s colleagues at first rejected his idea, and why they later changed their minds.",
+   tip:"<b>[3] = three points:</b> two reasons for doubting + one reason for changing their minds. Own words help.",
+   ms:"1 mark each for up to 3 of: (1) the idea seemed imaginary / unrealistic / like a fantasy ('fanciful'); (2) they thought bees' brains were too tiny (smaller than a grain of rice) to share such complicated information; (3) his experiments were very well/carefully planned, so the evidence convinced them / they could not argue any more; (4) he won the Nobel Prize (accept only as supporting point 3, max 3 overall). Answers copied word for word from the text cannot be fully credited.",
+   model:"At first they thought the idea was pure fantasy, because it seemed impossible that a creature with such a tiny brain could pass on such complicated information. However, his experiments were planned so well that the evidence convinced them in the end."},
+  {id:"1e2",t:"A",p:[5],m:3,type:"short",own:true,q:"Using your own words, explain why many honeybee colonies are now in danger.",
+   tip:"<b>Three different dangers</b>, each in your own words. Change key words such as <i>navigate</i>, <i>parasitic</i>, <i>single crop</i>.",
+   ms:"1 mark each, own words required: (1) some pesticides/chemicals harm bees' sense of direction, so foragers get lost and cannot return; (2) a mite (Varroa) lives off/feeds on bees and spreads disease/viruses, and it is found almost everywhere; (3) huge fields of only one type of crop give food for a short time then none, so colonies are left weak and starving. Answers copied word for word from the text get no credit for that point.",
+   model:"Certain chemicals used on farms seem to confuse bees' sense of direction, so they get lost and never return. A tiny parasite that lives on bees and passes on illnesses is now found in nearly every part of the world. Also, enormous fields growing just one crop provide food only briefly, so the bees are left weak and starving."},
+  {id:"1f1",t:"A",p:[1],m:2,type:"short",q:"Why does the writer use the word ‘workforce’ (paragraph 1) rather than the word ‘group’ to describe the bees?",
+   tip:"<b>Word choice:</b> what does <i>workforce</i> make you think of that <i>group</i> does not? Give two ideas.",
+   ms:"1 mark each for any two: suggests the bees are like employees / have jobs; organised / each with a specific role; hard-working / busy / productive; large in number, like a company's staff; purposeful, working for a shared goal. 'Group' only means they are together. Reject: simple definition without comparison or effect.",
+   model:"‘Workforce’ suggests the bees are like a large, organised team of employees, each with a job to do, whereas ‘group’ only tells us that there are many of them together."},
+  {id:"1f2",t:"A",p:[6],m:3,type:"short",q:"Explain what the writer suggests in the phrase: ‘the fate of the honeybee – and, to a surprising extent, our own – is still in our hands’ (paragraph 6).",
+   tip:"<b>Three parts, three ideas:</b> the bees' future… our own future… still in our hands.",
+   ms:"1 mark each for up to 3: (1) what happens to honeybees depends on human actions / we are responsible for them; (2) humans' own future (e.g. food supply) is linked to bees more closely than people realise ('surprising extent'); (3) it is not too late / there is still time and power to change things / hope; (4) a sense of responsibility or warning that we must act. Max 3.",
+   model:"The writer suggests that the survival of honeybees depends on what people do. Our own future, especially our food supply, is linked to theirs far more than we might expect. Finally, ‘still in our hands’ gives hope: it is not too late if we act now."}
+ ],
+ q2: [
+  {id:"2a",t:"B",p:[1,2,3,4,5],m:15,type:"summary",own:true,max:120,q:"According to Text B, what are the arguments <u>in favour of</u> developing robot pollinators? You must use continuous writing (not note form) and use your own words as far as possible. Your summary should not be more than 120 words.",
+   tip:"<b>Focus:</b> only arguments FOR robot bees, even though the writer is against them. Find 8–10 ideas, group them, own words, full sentences, no intro, no opinion.",
+   ms:"15 marks = Reading 10 + Writing 5. Content points (FOR robot pollinators): (1) bee numbers are falling; (2) renting hives is becoming very expensive for farmers; (3) robots do not get diseases; (4) robots are not harmed by pesticides; (5) robots could work in cold or rainy weather when bees stay inside; (6) they could target only the flowers that need pollinating – more precise than nature; (7) they could collect information on crop health as they fly; (8) useful where bees cannot live, e.g. enclosed greenhouses; (9) could even be used on other planets / farms on Mars; (10) could be useful in a laboratory; (11) presented as the future of farming / attractive new technology (accept as overview). Points AGAINST robots (cost, short flight, need operators, waste, message, etc.) are NOT relevant and gain nothing. READING (10): 9–10 wide range of relevant points, consistently focused, skilful selection, clear overview; 7–8 good range, careful selection, some overview; 5–6 a range of points, some loss of focus or excess material; 3–4 general understanding, indiscriminate selection; 1–2 limited. WRITING (5): 5 clear, fluent, well organised and concise, ideas grouped, own words throughout; 4 clear and well organised, mostly own words; 3 generally clear, some reliance on the wording of the text; 2 some lack of clarity, heavy lifting; 1 copied sections or note form. Over 120 words: not concise, lower the writing mark.",
+   model:"Supporters argue that robot pollinators could solve problems caused by falling bee numbers and by the rising cost of hiring hives. Unlike real insects, machines cannot catch illnesses, are not harmed by farm chemicals and could keep working in cold or rainy conditions. They could also be directed only to the flowers that need pollinating, making the process more accurate than in nature, and gather information about how healthy crops are while flying. In addition, robots could be essential where bees cannot live, such as enclosed greenhouses, laboratories or even future farms on other planets. For these reasons, some people present them as the next great step in agriculture."},
+  {id:"2b",t:"B",p:[1,2,3,4,5],m:5,type:"attitude",q:"Assess the writer’s attitude towards robot pollinators. Use three details from Text B to support your answer.",
+   tip:"<b>P + P + E three times:</b> name the attitude, give a short quote, explain what it shows. Sentence 1 = overall judgement. Notice any ‘but’!",
+   ms:"5 marks, levels. Attitude: the writer is sceptical / critical / dismissive of robot bees, using irony and mockery, but admits they are clever/charming and might help in labs or on other planets; prefers protecting real bees (cheap, low-tech solution). Evidence: 'proudly unveiled' / 'promised nothing less than' (ironic about the hype); 'very expensive answer to the wrong question' (critical); 'rather charming' / 'To be fair' / 'I don't doubt the brilliance of the engineers' (balanced, admits some merit); 'wonderfully futuristic' (sarcastic); 'the small question of' (understatement, mocking); 'More troubling still' / 'gadgets' (worried, dismissive); 'embarrassingly low-tech' / 'it already works' (confident that the simple solution is better). Levels: 5 = clear, perceptive overall judgement incl. nuance, three well-chosen details each explained; 4 = clear judgement, three relevant details mostly explained; 3 = some understanding, details with partial explanation; 2 = limited understanding, details with little explanation; 1 = mostly retelling, little sense of attitude.",
+   model:"The writer is clearly sceptical about robot bees, although they admit the technology is impressive. They mock the hype around the invention, saying the laboratory ‘proudly unveiled’ it and calling it ‘a very expensive answer to the wrong question’, which suggests it is a waste of money that ignores the real problem. The sarcastic phrase ‘wonderfully futuristic’ implies the idea sounds exciting but is unrealistic. However, the writer is fair enough to admit the robot was ‘rather charming’ and that the engineers are brilliant. Overall, they believe the ‘embarrassingly low-tech’ solution of protecting real bees is far better, because it is cheap ‘and it already works’."}
+ ]
+};
+
+const prep = {
+ q1: "<h3>How to tackle Question 1</h3><ol><li>Read Text A once for the general idea (3–4 minutes).</li><li>For each question, reread only the paragraph named. It lights up when you click the answer box.</li><li>Count the marks: that's how many ideas you need.</li><li>Press <b>Check my answer</b> to get your mark and feedback.</li></ol>",
+ q2: "<h3>How to tackle Question 2</h3><ol><li>Underline the focus: arguments <b>in favour</b> of robot bees.</li><li>List 8–10 ideas, then group similar ones.</li><li>Write 100–120 words in full sentences and your own words.</li><li>For the attitude question: one overall judgement + three details, each explained.</li></ol>"
+};
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const words = s => (s.trim().match(/[A-Za-z0-9'’-]+/g) || []);
+const store = { get(k){ try{ return localStorage.getItem(k) }catch(e){ return null } }, set(k,v){ try{ localStorage.setItem(k,v) }catch(e){} } };
+const scores = {};
+let tab = "q1";
+
+function renderInsert(t, focus){
+  const T = TEXTS[t];
+  document.getElementById("insert").innerHTML =
+   `<div class="lab">${T.lab} · Insert</div><h2>${esc(T.title)}</h2><p class="intro">${esc(T.intro)}</p>` +
+   T.pars.map((p,i)=>`<p class="par${focus && focus.includes(i+1) && focus.length<T.pars.length ? " focus":""}" data-n="${i+1}">${esc(p)}</p>`).join("");
+}
+
+function renderQs(){
+  const list = QS[tab];
+  document.getElementById("qs").innerHTML = `<div class="prep">${prep[tab]}</div>` + list.map(q => `
+   <div class="qcard" id="c-${q.id}">
+    <div class="qhead"><span class="qno">${q.id.replace(/^(\d)([a-z])(\d?)$/,(m,a,b,c)=>a+"("+b+")"+(c?"("+"i".repeat(+c)+")":""))}</span><div class="qtext">${q.q}</div><span class="mk">[${q.m}]</span></div>
+    <p class="tip">${q.tip}</p>
+    <textarea id="a-${q.id}" class="${q.type!=="short"?"long":""}" placeholder="Type your answer here…" aria-label="Answer ${q.id}"></textarea>
+    <div class="meta"><span class="wc" id="w-${q.id}">0 words</span><span class="warn" id="cp-${q.id}"></span><span class="sp"></span>
+     <button class="btn ghost" id="m-${q.id}" disabled>Model answer</button><button class="btn" id="k-${q.id}">Check my answer</button></div>
+    <div class="fb" id="f-${q.id}"></div>
+    <div class="model" id="mo-${q.id}"><b style="font-family:Figtree">Model answer · </b>${esc(q.model)}</div>
+   </div>`).join("");
+  list.forEach(q => {
+    const ta = document.getElementById("a-"+q.id);
+    ta.value = store.get("pt-bees-"+q.id) || "";
+    ta.addEventListener("focus", ()=>renderInsert(q.t, q.p));
+    ta.addEventListener("input", ()=>{ store.set("pt-bees-"+q.id, ta.value); live(q) });
+    document.getElementById("k-"+q.id).addEventListener("click", ()=>check(q));
+    document.getElementById("m-"+q.id).addEventListener("click", e=>{ const m=document.getElementById("mo-"+q.id); m.classList.toggle("on"); e.target.textContent = m.classList.contains("on") ? "Hide model" : "Model answer" });
+    live(q);
+  });
+  renderInsert(list[0].t);
+}
+
+function copiedPhrases(answer, t){
+  const src = words(TEXTS[t].pars.join(" ").toLowerCase().replace(/’/g,"'"));
+  const grams = new Set(); for (let i=0;i+4<=src.length;i++) grams.add(src.slice(i,i+4).join(" "));
+  const aw = words(answer.replace(/’/g,"'")); const low = aw.map(w=>w.toLowerCase());
+  const hit = new Array(aw.length).fill(false);
+  for (let i=0;i+4<=low.length;i++) if (grams.has(low.slice(i,i+4).join(" "))) for (let k=i;k<i+4;k++) hit[k]=true;
+  const out=[]; let cur=[];
+  hit.forEach((h,i)=>{ if(h) cur.push(aw[i]); else if(cur.length){ out.push(cur.join(" ")); cur=[] } }); if(cur.length) out.push(cur.join(" "));
+  return out;
+}
+
+function live(q){
+  const v = document.getElementById("a-"+q.id).value;
+  const n = words(v).length, w = document.getElementById("w-"+q.id);
+  w.textContent = n + " words" + (q.max ? " / max " + q.max : "");
+  w.classList.toggle("over", !!q.max && n > q.max);
+  const cp = document.getElementById("cp-"+q.id);
+  const c = (q.own) ? copiedPhrases(v, q.t) : [];
+  cp.textContent = c.length ? `Copied from the text: ${c.length} phrase${c.length>1?"s":""}. Use your own words!` : "";
+}
+
+// AI checking goes through the teacher's free Cloudflare Worker (Google Gemini). Paste its address here:
+const WORKER_URL = "";
+async function askAI(prompt){
+  const r = await fetch(WORKER_URL, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({prompt})});
+  const d = await r.json().catch(()=>({}));
+  if (!r.ok || !d.text){ const e = new Error(d.error || "failed"); e.code = r.status === 429 ? "rate_limited" : "failed"; throw e; }
+  return d.text;
+}
+
+function buildPrompt(q, ans){
+  const T = TEXTS[q.t];
+  const n = words(ans).length;
+  const extra = q.type==="summary" ? `The answer has ${n} words (limit 120). Give "reading" (0-10) and "writing" (0-5); "mark" = their sum.` :
+                q.type==="attitude" ? `Short quotations are expected here and are NOT copying.` :
+                q.own ? `Own words are required: a point copied word for word from the text gets no credit; the key words must be changed.` : `Copying a short fact from the text is fine here.`;
+  return `You are an experienced Cambridge IGCSE First Language English (0500) examiner marking a practice answer by a 16-year-old student whose English level is B2. Mark fairly and strictly, using ONLY the mark scheme below. Credit answers that clearly express a mark-scheme point in different words. Then give short, kind feedback in simple English (B2).
+
+SOURCE TEXT – ${T.lab}: "${T.title}"
+${T.pars.map((p,i)=>`[Paragraph ${i+1}] ${p}`).join("\n")}
+
+QUESTION ${q.id} [${q.m} marks]: ${q.q.replace(/<[^>]+>/g,"")}
+
+MARK SCHEME: ${q.ms}
+
+NOTES: ${extra}
+
+STUDENT ANSWER:
+"""${ans}"""
+
+Return ONLY valid JSON, no other text, in exactly this shape:
+{"mark":0,"max":${q.m},${q.type==="summary"?'"reading":0,"writing":0,':''}"verdict":"one short sentence","points":[{"point":"mark-scheme point, short","status":"credited|partly|missing"}],"copied":["phrases of 4+ words copied from the text where own words were needed"],"language":[{"error":"exact wrong words from the answer","fix":"corrected version","why":"very short reason"}],"next":"one practical tip to improve this answer"}
+List in "points" every mark-scheme point${q.type==="summary"?" (all content points)":""}, marking those not in the answer as "missing". List at most 6 real spelling, grammar or punctuation mistakes in "language" (empty list if none; no style preferences).`;
+}
+
+function parseJSON(txt){ const a = txt.indexOf("{"), b = txt.lastIndexOf("}"); if(a<0||b<a) throw new Error("no json"); return JSON.parse(txt.slice(a,b+1)); }
+
+async function check(q){
+  const ans = document.getElementById("a-"+q.id).value.trim();
+  const fb = document.getElementById("f-"+q.id), btn = document.getElementById("k-"+q.id);
+  fb.classList.add("on");
+  if (!ans){ fb.innerHTML = `<p class="note">Write your answer first, then press Check.</p>`; return; }
+  document.getElementById("m-"+q.id).disabled = false;
+  if (!WORKER_URL){
+    const c = q.own ? copiedPhrases(ans, q.t) : [];
+    fb.innerHTML = `<p class="note">AI marking is not connected yet. Quick checks only:</p><ul><li class="err">${words(ans).length} words${q.max?` (max ${q.max})`:""}</li>${c.map(x=>`<li class="missing">Copied: <span class="copy">${esc(x)}</span></li>`).join("")}</ul><p class="note">Compare with the model answer.</p>`;
+    return;
+  }
+  btn.disabled = true; fb.innerHTML = `<p class="note"><span class="spin"></span>The examiner is reading your answer…</p>`;
+  try{
+    const d = parseJSON(await askAI(buildPrompt(q, ans)));
+    const mark = Math.max(0, Math.min(q.m, Number(d.mark)||0));
+    scores[q.id] = mark; updateTotal();
+    const pts = (d.points||[]).map(p=>`<li class="${["credited","partly","missing"].includes(p.status)?p.status:"missing"}">${esc(p.point)}</li>`).join("");
+    const cps = (d.copied||[]).filter(Boolean).map(x=>`<li class="missing">Copied: <span class="copy">${esc(x)}</span></li>`).join("");
+    const lang = (d.language||[]).map(l=>`<li class="err">${esc(l.error)} → <span class="fix">${esc(l.fix)}</span> <span class="note">(${esc(l.why)})</span></li>`).join("");
+    fb.innerHTML = `<div class="fbtop"><span class="got">${mark} / ${q.m}</span>${q.type==="summary"?`<span class="note">Reading ${esc(d.reading??"–")}/10 · Writing ${esc(d.writing??"–")}/5</span>`:""}<span class="verdict">${esc(d.verdict||"")}</span></div>
+      ${pts?`<h4>Mark-scheme points</h4><ul>${pts}</ul>`:""}${cps?`<h4>Own words</h4><ul>${cps}</ul>`:""}
+      <h4>Spelling and grammar</h4>${lang?`<ul>${lang}</ul>`:`<p class="note">No mistakes found. Well done!</p>`}
+      ${d.next?`<div class="next"><b>Next time:</b> ${esc(d.next)}</div>`:""}`;
+  }catch(e){
+    const code = e && e.code;
+    fb.innerHTML = `<p class="note">${code==="rate_limited" ? "Too many checks in a short time. Wait a minute and try again." : "The check didn't work this time. Please press Check again."}</p>`;
+  } finally { btn.disabled = false; }
+}
+
+function updateTotal(){ document.getElementById("total").textContent = Object.values(scores).reduce((a,b)=>a+b,0); }
+
+document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", ()=>{
+  tab = b.dataset.tab;
+  document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected", x===b ? "true":"false"));
+  renderQs(); window.scrollTo({top:0});
+}));
+renderQs();
+}
+</script>
+</body>
+</html>
