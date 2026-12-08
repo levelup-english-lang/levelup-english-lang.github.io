@@ -265,6 +265,10 @@ img[src$="boy.jpg"],img[src$="girl.jpg"],img[src$="friends.jpg"],img[src*="f_"]{
 .ogrid{display:flex;flex-wrap:wrap;gap:3px;width:150px;justify-content:center}.ogrid img{width:44px;height:44px;object-fit:contain}
 .check .cimg{width:40px!important;height:40px!important}[data-checks]{gap:6px!important}.check{padding-top:4px!important;padding-bottom:4px!important}
 .fitwrap{transform-origin:0 0}.page.wide .fitwrap{height:100%}
+
+#lilu .lstill{position:absolute;inset:0;width:100%;height:100%;object-fit:contain!important;opacity:0}#lilu .lstill.on{opacity:1}
+#lilu.still .in{animation:lbob 2.4s ease-in-out infinite;transform-origin:50% 100%}#lilu.still .in.wig{animation:lwig .9s ease-in-out,lbob 2.4s ease-in-out .9s infinite}
+@keyframes lbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}@keyframes lwig{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg) translateY(-10px)}75%{transform:rotate(5deg) translateY(-10px)}}
 :root{--teal:#2f7de1;--teal2:#dbe9ff;--coral:#ff8a1f;--sun:#ffd23c;}.do span{background:#dbe9ff;color:#1c5bb0}.do span:nth-child(2){background:#ffe6cc;color:#b35900}.num.on{background:#ffd23c}</style></head><body>
 <div id="stage">
   <div id="bar"><div class="brand">MISSION: <b>ENGLISH!</b></div><div class="unit">Unit 2 · The Number Mission</div><div id="chip">Start</div>
@@ -309,8 +313,13 @@ function makeClip(name,host){
   if(MODE==='webm'){v.src=`${LB}a/lilu_${name}.webm`;host.appendChild(v)}
   else if(MODE==='canvas'){v.src=`${LB}a/lilu_${name}.mp4`;v.style.cssText='position:absolute;width:2px;height:2px;opacity:0;pointer-events:none';host.appendChild(v);
     const cv=document.createElement('canvas');cv.width=m.w;cv.height=m.h;host.appendChild(cv);c.el=cv;c.cv=cv;c.ctx=cv.getContext('2d');RENDER.push(c)}
+  else if(MODE==='still'){const im=document.createElement('img');im.src=`${LB}a/lilu_still.png`;im.className='lstill';host.appendChild(im);c.el=im;v.play=()=>Promise.resolve();v.pause=()=>{}}
   else{v.src=`${LB}lilu_${name==='hello'?'hello_720':name}.mp4`;host.appendChild(v);host.classList.add('fallback')}
+  if(MODE==='webm'||MODE==='canvas')v.addEventListener('error',()=>{if(MODE!=='still'&&!c.dead){c.dead=1;console.warn('Lilu clip failed: '+name)}});
   return c}
+/* a webview that blocks autoplay: the first tap or click starts Lilu again */
+function unlock(){[...RENDER,...Object.values(V)].forEach(c=>{if(c&&c.active&&c.v.paused){const q=c.v.play();q&&q.catch&&q.catch(()=>{})}})}
+['pointerdown','touchstart','keydown','click'].forEach(e=>addEventListener(e,unlock,true));
 const work=document.createElement('canvas'),wctx=work.getContext('2d',{willReadFrequently:true});
 function drawClip(c){const {w,h}=c.m;if(work.width!==w||work.height!==2*h){work.width=w;work.height=2*h}
   wctx.drawImage(c.v,0,0,w,2*h);const d=wctx.getImageData(0,0,w,2*h).data;if(!c.img)c.img=c.ctx.createImageData(w,h);
@@ -330,6 +339,7 @@ const REST={cx:1122,feet:708},S_REST=.82;let pos={cx:REST.cx,feet:REST.feet,s:S_
 function act(a,{rate=1,loop=false,then,flip=false}={}){
   const c=V[a];if(!c)return;const v=c.v;CUR_ACT=a;const g=GEN;
   const swap=()=>{c.el.style.transform=flip?'scaleX(-1)':'';ACTS.forEach(k=>{if(k!==a){V[k].el.classList.remove('on');V[k].active=false;V[k].v.pause()}})};
+  if(MODE==='still'){ACTS.forEach(k=>{V[k].el.classList.toggle('on',k===a)});LIN.classList.remove('wig');void LIN.offsetWidth;LIN.classList.add('wig');if(!loop)setTimeout(()=>{if(g!==GEN||CUR_ACT!==a)return;then?then():act('idle',{loop:true})},900);return}
   v.onended=null;v.loop=loop;v.playbackRate=rate;c.active=true;
   if(MODE==='canvas'){c.drawn=-1;c.pending=()=>{c.el.classList.add('on');swap()}}else{c.el.style.transform=flip?'scaleX(-1)':'';c.el.classList.add('on');swap()}
   try{v.currentTime=0}catch(e){}
@@ -405,7 +415,7 @@ function show(i){
   cur=Math.max(0,Math.min(pages.length-1,i));
   pages.forEach((p,k)=>p.classList.toggle('on',k===cur));
   const p=pages[cur];$('#chip').innerHTML=p.dataset.chip;$('#pg').textContent=(cur+1)+' / '+pages.length;
-  fitPage(p);goHome();
+  try{fitPage(p)}catch(e){console.warn(e)}goHome();
   ALPHAS.forEach(c=>{const on=c.host.closest('.page')===p&&!c.noauto;
     if(on){c.active=true;c.v.loop=true;try{c.v.currentTime=0}catch(e){}const q=c.v.play();q&&q.catch&&q.catch(()=>{})}else{c.active=false;c.v.pause()}});
   $$('.badge').forEach(b=>b.classList.remove('on'));
@@ -561,9 +571,12 @@ $$('[data-checks]').forEach(box=>{const p=pageOf(box);$$('.check',box).forEach(c
 
 /* ---------- start ---------- */
 function boot(extra){(async()=>{
-  if(location.hash==='#webm')MODE='webm';else if(location.hash==='#plain')MODE='plain';
-  else if(!(await testCanvas()))MODE=CHROMIUM?'webm':'plain';
+  const tv=document.createElement('video'),MP4=!!tv.canPlayType('video/mp4; codecs="avc1.42E01E"'),WEBM=!!tv.canPlayType('video/webm; codecs="vp9"');
+  if(location.hash==='#webm')MODE='webm';else if(location.hash==='#plain')MODE='plain';else if(location.hash==='#still')MODE='still';
+  else if(!MP4)MODE=WEBM?'webm':'still';
+  else if(!(await testCanvas()))MODE=WEBM&&CHROMIUM?'webm':'still';
   if(MODE==='plain')L.classList.add('fallback');
+  if(MODE==='still')L.classList.add('still');
   ACTS.forEach(a=>V[a]=makeClip(a,LIN));
   ALPHAS=$$('.alpha[data-clip]').map(h=>{const c=makeClip(h.dataset.clip,h);c.noauto=!!h.dataset.noauto;return c});
   if(MODE==='canvas')requestAnimationFrame(tick);
