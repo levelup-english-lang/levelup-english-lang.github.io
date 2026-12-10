@@ -402,20 +402,22 @@ const cheer=(t='Great job!')=>{act('celebrate');say(t)};
 /* ---------- pages ---------- */
 const pages=$$('.page');let cur=0,ALPHAS=[];
 /* fill the white sheet: scale each page's content to the free height */
-function fitPage(p){const w=$('.fitwrap',p);if(!w)return;w.style.zoom=1;
+/* scale with a transform: positions stay right in every browser, so Lilu finds the answers */
+function setZ(w,z){z=+z;if(z<=1.0001){w.style.transform='';w.style.width='';w.style.height='';return}w.style.transformOrigin='0 0';w.style.transform=`scale(${z})`;w.style.width=(100/z).toFixed(3)+'%';if(w.closest('.page.wide'))w.style.height=(100/z).toFixed(3)+'%'}
+function fitPage(p){const w=$('.fitwrap',p);if(!w)return;setZ(w,1);
   const lines=$$('.line',p),turn=$('[data-turn]',p);const st=lines.map(l=>l.className),td=turn?turn.style.display:null;
   const cs=getComputedStyle(p),avH=p.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-6,avW=p.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
   lines.forEach(l=>l.classList.add('show'));if(turn)turn.style.display='block';
   const pr=()=>{const pb=p.getBoundingClientRect();let bad=false;w.querySelectorAll('*').forEach(e=>{if(bad||!e.offsetParent||e.closest('.badge,.cover'))return;const r=e.getBoundingClientRect();if(r.height&&(r.bottom>pb.bottom-parseFloat(cs.paddingBottom)*SC+2||r.right>pb.right-parseFloat(cs.paddingRight)*SC+2))bad=true});return bad};
-  const best=()=>{w.style.zoom=1;const h=w.scrollHeight,ww=w.scrollWidth;let z=Math.min(avH/h,1.6);if(ww>avW*1.02)z=Math.min(z,avW/ww);
-    for(let k=0;k<16&&z>1.02;k++){w.style.zoom=z.toFixed(3);if(!pr())return z;z-=.04}w.style.zoom=1;return 1};
+  const best=()=>{setZ(w,1);const h=w.scrollHeight,ww=w.scrollWidth;let z=Math.min(avH/h,1.6);if(ww>avW*1.02)z=Math.min(z,avW/ww);
+    for(let k=0;k<16&&z>1.02;k++){setZ(w,z.toFixed(3));if(!pr())return z;z-=.04}setZ(w,1);return 1};
   let z=best();
   const rows=$$('.row.tiltcards',w).filter(r=>r.children.length>=5);
-  if(rows.length===1&&z<1.4){const r=rows[0];w.style.zoom=1;const ks=[...r.children],n=Math.ceil(ks.length/2),g=parseFloat(getComputedStyle(r).columnGap)||16;
+  if(rows.length===1&&z<1.4){const r=rows[0];setZ(w,1);const ks=[...r.children],n=Math.ceil(ks.length/2),g=parseFloat(getComputedStyle(r).columnGap)||16;
     const mw=ks.slice(0,n).reduce((a,c)=>a+c.offsetWidth,0)+g*(n-1)+4;const o=[r.style.flexWrap,r.style.maxWidth,r.style.justifyContent,r.style.rowGap];
     const of=ks.map(c=>c.style.flex),cw=ks.map(c=>c.offsetWidth);ks.forEach((c,k)=>c.style.flex='0 0 '+cw[k]+'px');r.style.alignItems='flex-start';r.style.flexWrap='wrap';r.style.maxWidth=mw+'px';r.style.justifyContent='center';r.style.rowGap='18px';
     const z2=best();
-    if(z2>z*1.15)z=z2;else{ks.forEach((c,k)=>c.style.flex=of[k]);r.style.alignItems='';[r.style.flexWrap,r.style.maxWidth,r.style.justifyContent,r.style.rowGap]=o;w.style.zoom=1;z=best()}}
+    if(z2>z*1.15)z=z2;else{ks.forEach((c,k)=>c.style.flex=of[k]);r.style.alignItems='';[r.style.flexWrap,r.style.maxWidth,r.style.justifyContent,r.style.rowGap]=o;setZ(w,1);z=best()}}
   lines.forEach((l,k)=>l.className=st[k]);if(turn)turn.style.display=td}
 function show(i){
   GEN++;busy=false;activeBox=null;L.style.transition='';
